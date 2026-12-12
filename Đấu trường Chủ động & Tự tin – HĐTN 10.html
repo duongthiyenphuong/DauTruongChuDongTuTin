@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đấu trường Chủ động & Tự tin – HĐTN 10</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f1e8; --card:#fffdf7; --ink:#23302b; --muted:#6a766f; --line:#e2dccb;
+  --green:#2e8b57; --green-d:#1f6a41; --green-l:#dff1e5;
+  --amber:#f2a93b; --amber-l:#fdf0d5;
+  --red:#d9534f; --red-l:#fbe3e1;
+  --blue:#3b7fc4; --blue-l:#dfeaf7;
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;line-height:1.5}
+body{min-height:100vh;background-image:radial-gradient(circle at 12% 8%,#e5f0dc 0,transparent 38%),radial-gradient(circle at 92% 90%,#fbe9c8 0,transparent 36%)}
+.wrap{max-width:1360px;margin:0 auto;padding:18px 16px 40px}
+button{font-family:inherit;cursor:pointer}
+.btn{background:var(--green);color:#fff;border:0;border-radius:12px;padding:16px 32px;font-size:24px;font-weight:700;box-shadow:0 4px 0 var(--green-d);transition:transform .08s}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--green-d)}
+.btn.ghost{background:transparent;color:var(--green-d);box-shadow:none;border:2px solid var(--green)}
+.btn.small{padding:8px 14px;font-size:20px;box-shadow:0 3px 0 var(--green-d)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:28px;box-shadow:0 6px 18px rgba(60,70,50,.07)}
+h1{font-size:clamp(38px,5.2vw,68px);line-height:1.15;margin:0 0 8px;letter-spacing:-.5px}
+h2{margin:0 0 10px;font-size:31px}
+.tag{display:inline-block;font-size:18px;font-weight:700;padding:4px 12px;border-radius:99px;background:var(--green-l);color:var(--green-d)}
+.hidden{display:none!important}
+
+/* setup */
+.hero{text-align:center;padding:26px 10px 8px}
+.hero p{max-width:620px;margin:6px auto 0;color:var(--muted);font-size:24px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+@media(max-width:720px){.grid2{grid-template-columns:1fr}}
+.rounds label{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border:2px solid var(--line);border-radius:12px;margin-bottom:10px;cursor:pointer;background:#fff}
+.rounds label:has(input:checked){border-color:var(--green);background:var(--green-l)}
+.rounds input{margin-top:5px;accent-color:var(--green);width:18px;height:18px}
+.rounds b{display:block}.rounds small{color:var(--muted)}
+.teamcount{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.teamcount button{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:25px;font-weight:700}
+.teamcount button.on{background:var(--green);color:#fff;border-color:var(--green-d)}
+.teamnames input{width:100%;padding:10px 12px;margin-bottom:8px;border:2px solid var(--line);border-radius:10px;font:inherit;background:#fff}
+.teamnames input:focus{outline:none;border-color:var(--green)}
+.rules{font-size:21px;color:var(--muted);margin:0;padding-left:20px}
+.rules li{margin:3px 0}
+
+/* scoreboard */
+.board{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.team{flex:1;min-width:150px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 12px;position:relative;transition:.2s}
+.team .n{font-weight:700;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.team .s{font-size:36px;font-weight:800;line-height:1.1}
+.team .l{position:absolute;right:8px;top:6px;font-size:22px}
+.team.turn{border-color:var(--green);background:var(--green-l);box-shadow:0 0 0 3px rgba(46,139,87,.18)}
+.team .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+
+/* question */
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.pill{font-size:18px;font-weight:700;padding:4px 12px;border-radius:99px;background:var(--amber-l);color:#8a5a0b}
+.timer{height:14px;background:#e8e3d3;border-radius:99px;overflow:hidden;margin-bottom:16px}
+.timer i{display:block;height:100%;width:100%;background:var(--green);transition:width .25s linear,background .3s}
+.timer i.warn{background:var(--amber)}.timer i.danger{background:var(--red)}
+.ctx{background:var(--blue-l);border-left:6px solid var(--blue);padding:16px 22px;border-radius:10px;margin-bottom:14px;font-size:24px}
+.ctx b{color:#235a91}
+.q{font-size:clamp(28px,3.4vw,44px);font-weight:700;line-height:1.35;margin:0 0 16px}
+.opts{display:grid;gap:14px}
+.opts.two{grid-template-columns:1fr 1fr}
+@media(max-width:620px){.opts.two{grid-template-columns:1fr}}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;background:#fff;border:2px solid var(--line);border-radius:14px;padding:18px 20px;font-size:24px;font-weight:500;color:var(--ink);transition:.12s;box-shadow:0 3px 0 var(--line)}
+.opt:hover:not(:disabled){border-color:var(--green);transform:translateY(-1px)}
+.opt .k{flex:none;width:42px;height:42px;border-radius:11px;background:var(--green-l);color:var(--green-d);font-weight:800;display:grid;place-items:center;font-size:21px}
+.opt.tf{justify-content:center;align-items:center;font-size:44px;font-weight:800;padding:40px 22px}
+.opt.right{background:var(--green-l);border-color:var(--green);box-shadow:0 3px 0 var(--green)}
+.opt.right .k{background:var(--green);color:#fff}
+.opt.wrong{background:var(--red-l);border-color:var(--red);box-shadow:0 3px 0 var(--red)}
+.opt.wrong .k{background:var(--red);color:#fff}
+.opt.gone{opacity:.25;pointer-events:none;text-decoration:line-through}
+.opt:disabled{cursor:default}
+.actions{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap}
+.fb{margin-top:16px;padding:14px 16px;border-radius:12px;font-size:22px}
+.fb.ok{background:var(--green-l);border:1px solid var(--green)}
+.fb.no{background:var(--red-l);border:1px solid var(--red)}
+.fb .pts{font-weight:800;font-size:27px}
+.fb .why{margin-top:6px}
+.fb .why::before{content:"💡 ";}
+
+/* intro / final */
+.center{text-align:center}
+.big{font-size:90px;line-height:1;margin-bottom:6px}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:22px 0 8px;min-height:220px}
+.pod{flex:1;max-width:240px;border-radius:14px 14px 0 0;padding:10px 8px;text-align:center;color:#fff;font-weight:700}
+.pod .nm{font-size:21px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod .sc{font-size:34px;font-weight:800}
+.pod .md{font-size:48px}
+.p1{background:linear-gradient(#f2b43b,#d99213);height:200px}.p2{background:linear-gradient(#9fb0b8,#7a8d96);height:150px}.p3{background:linear-gradient(#c98a5a,#a86a3d);height:115px}.p4{background:linear-gradient(#a9c3b2,#7da38d);height:90px}
+.rank{display:grid;gap:8px;margin-top:10px}
+.rank div{display:flex;justify-content:space-between;gap:10px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 14px}
+.lessons{display:grid;gap:10px;margin-top:12px}
+.lessons div{background:var(--amber-l);border-radius:12px;padding:12px 14px;font-size:22px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px}
+.topbar .brand{font-weight:800;color:var(--green-d)}
+.iconbtn{background:#fff;border:2px solid var(--line);border-radius:10px;padding:5px 10px;font-size:21px}
+@keyframes pop{0%{transform:scale(.9);opacity:0}100%{transform:scale(1);opacity:1}}
+.pop{animation:pop .25s ease-out}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.shake{animation:shake .3s}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">🎯 HĐTN 10 · Chủ đề 4</div>
+    <div style="display:flex;gap:8px"><button class="iconbtn" id="soundBtn" title="Bật/tắt âm thanh">🔊</button><button class="iconbtn hidden" id="quitBtn">↩ Về đầu</button></div>
+  </div>
+
+  <!-- SETUP -->
+  <section id="setup">
+    <div class="hero">
+      <span class="tag">Chủ động, tự tin trong học tập và giao tiếp</span>
+      <h1>Đấu trường Chủ động & Tự tin</h1>
+      <p>Các đội cùng xử lí tình huống của Minh, Sơn, Hằng, Thủy, Đạt, Bảo, Trang, Linh và Hiếu – đội nào chọn cách ứng xử đúng và nhanh nhất sẽ trở thành <b>“Chiến binh Chủ động”</b>!</p>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h2>1. Chọn vòng chơi</h2>
+        <div class="rounds" id="roundList"></div>
+      </div>
+      <div class="card">
+        <h2>2. Chia đội</h2>
+        <div class="teamcount" id="teamCount"></div>
+        <div class="teamnames" id="teamNames"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h2>Luật chơi</h2>
+      <ul class="rules">
+        <li>Các đội lần lượt trả lời theo lượt (đội đang đến lượt được tô xanh). Cả lớp có thể cùng bàn bạc, đội nào đến lượt thì chọn đáp án.</li>
+        <li>Đúng: <b>+100 điểm</b> + điểm thưởng tốc độ (tối đa +50). Đúng liên tiếp từ câu thứ 2: <b>+20 điểm/chuỗi</b>.</li>
+        <li>Mỗi đội có <b>1 quyền “🤝 Nhờ hỗ trợ”</b> (loại bỏ 2 đáp án sai) – giống như biết tìm sự hỗ trợ đúng người, đúng thời điểm! Không dùng được ở vòng Đúng/Sai.</li>
+        <li>Phím tắt: <b>1–4</b> chọn đáp án (vòng Đúng/Sai: <b>1 = Đúng, 2 = Sai</b>), <b>Enter</b> sang câu tiếp.</li>
+      </ul>
+    </div>
+    <div class="center" style="margin-top:22px"><button class="btn" id="startBtn" style="font-size:28px;padding:16px 40px">▶ Bắt đầu chơi</button></div>
+  </section>
+
+  <!-- ROUND INTRO -->
+  <section id="intro" class="hidden"></section>
+
+  <!-- GAME -->
+  <section id="game" class="hidden">
+    <div class="board" id="board"></div>
+    <div class="card" id="qcard"></div>
+  </section>
+
+  <!-- FINAL -->
+  <section id="final" class="hidden"></section>
+</div>
+
+<script>
+/* ================== DỮ LIỆU ================== */
+const CHANNELS = {
+  direct:{label:"Trao đổi trực tiếp", ico:"🗣️"},
+  call:{label:"Gọi điện", ico:"📞"},
+  dm:{label:"Nhắn tin riêng", ico:"💬"},
+  group:{label:"Nhóm học tập trực tuyến", ico:"👥"},
+  doc:{label:"Tài liệu trực tuyến dùng chung", ico:"📝"},
+  mail:{label:"Thư điện tử / kênh chính thức", ico:"📧"}
+};
+
+const ROUNDS = [
+  {id:"r1", name:"Vòng 1 · Chọn kênh giao tiếp", emoji:"📡", time:25,
+   desc:"Mỗi tình huống cần một kênh giao tiếp phù hợp. Chọn đúng kênh nhé!", short:"6 câu · 25 giây/câu",
+   questions:[
+    {ctx:"", q:"Em muốn thể hiện rõ thái độ, cảm xúc và xử lí vấn đề ngay tại lớp.", ans:"direct", why:"Trao đổi trực tiếp khi cần thể hiện rõ thái độ, cảm xúc và xử lí vấn đề tại lớp."},
+    {ctx:"", q:"Bạn cùng nhóm bị ốm – em cần hỏi thăm sức khỏe và giải quyết nhanh việc chuẩn bị bài.", ans:"call", why:"Gọi điện khi vấn đề cần giải quyết nhanh hoặc cần hỏi thăm tình hình sức khỏe."},
+    {ctx:"", q:"Em gặp khó khăn cá nhân, muốn trao đổi ngắn gọn với thầy cô.", ans:"dm", why:"Nhắn tin riêng khi nội dung liên quan đến khó khăn cá nhân hoặc cần trao đổi ngắn gọn."},
+    {ctx:"", q:"Nhóm cần phân công nhiệm vụ, cập nhật tiến độ và chia sẻ thông tin chung cho tất cả thành viên.", ans:"group", why:"Dùng nhóm học tập trực tuyến để phân công, cập nhật tiến độ và chia sẻ thông tin chung."},
+    {ctx:"", q:"Nhiều bạn cùng lúc cần chỉnh sửa bài thuyết trình của nhóm.", ans:"doc", why:"Dùng tài liệu trực tuyến dùng chung khi nhiều thành viên cùng chỉnh sửa sản phẩm."},
+    {ctx:"", q:"Em cần trao đổi với giáo viên, nhà trường hoặc tổ chức địa phương về nội dung cần được lưu lại.", ans:"mail", why:"Dùng thư điện tử hoặc kênh chính thức khi nội dung cần được lưu lại."}
+   ]},
+  {id:"r2", name:"Vòng 2 · Xử lí tình huống", emoji:"🎭", time:45,
+   desc:"Đặt mình vào vai nhân vật. Cả 4 cách đều nghe có vẻ hợp lí – hãy chọn cách chủ động, tự tin, thân thiện và phù hợp NHẤT!", short:"11 câu · 45 giây/câu",
+   questions:[
+    {ctx:"<b>Minh</b> là học sinh khá nhưng trong giờ học chỉ trả lời khi được thầy cô chỉ định.", q:"Minh nên làm gì để chủ động hơn trong học tập?",
+     opts:["Chuẩn bị bài, ghi lại chỗ chưa hiểu và đặt mục tiêu phát biểu ít nhất một lần mỗi tiết","Chuẩn bị bài thật kĩ, chỉ giơ tay khi chắc chắn câu trả lời của mình hoàn toàn đúng","Chăm chú nghe giảng và ghi chép đầy đủ, khi cần thầy cô sẽ gọi đến tên mình","Ghi lại chỗ chưa hiểu rồi hỏi bạn thân sau giờ học để không làm gián đoạn cả lớp"],
+     why:"Chủ động là chuẩn bị trước, ghi lại điều chưa hiểu và đặt mục tiêu cụ thể để phát biểu. Chờ chắc chắn 100% hay chờ được gọi vẫn là cách học bị động."},
+    {ctx:"<b>Minh</b> có một vấn đề riêng muốn hỏi thầy cô nhưng chưa đủ tự tin để hỏi trước cả lớp.", q:"Cách giao tiếp nào phù hợp nhất?",
+     opts:["Nhắn tin riêng cho thầy cô qua kênh học tập chính thức để xin hướng dẫn thêm","Chờ giờ ra chơi rồi hỏi trực tiếp thầy cô khi xung quanh còn nhiều bạn bè","Nhắn vào nhóm lớp để bạn bè và thầy cô cùng góp ý giúp mình trong hôm nay","Tự tìm câu trả lời trên mạng, nếu thấy chưa ổn thì sẽ hỏi thầy cô vào dịp khác"],
+     why:"Nhắn tin riêng qua kênh chính thức phù hợp khi chưa đủ tự tin hoặc cần trao đổi vấn đề riêng, vừa kín đáo vừa đúng người."},
+    {ctx:"<b>Sơn</b> và <b>Hằng</b> được giao chuẩn bị chung một bài thuyết trình. Còn hai ngày nữa là thuyết trình thì Hằng bị ốm.", q:"Sơn nên làm gì?",
+     opts:["Hỏi thăm Hằng, thống nhất lại phần việc và cùng hoàn thiện bài trên tài liệu dùng chung","Hỏi thăm Hằng rồi nhận làm toàn bộ bài để bạn yên tâm nghỉ ngơi cho khỏe hẳn","Chia lại phần việc qua tin nhắn, mỗi người làm file riêng rồi ghép vào hôm thuyết trình","Đề nghị thầy cho hoãn buổi thuyết trình của nhóm cho đến khi bạn Hằng khỏi ốm hẳn rồi mới làm"],
+     why:"Sơn hỏi thăm, trao đổi lại phần việc và phối hợp bằng tài liệu dùng chung, rồi báo thầy khi cần điều chỉnh. Tự gánh hết hoặc xin hoãn ngay chưa phải cách phối hợp hiệu quả."},
+    {ctx:"<b>Thủy</b> tham gia Câu lạc bộ Ngoại ngữ, được phân công xây dựng kịch bản tiểu phẩm bằng tiếng Anh nhưng kĩ năng tiếng Anh chưa tốt.", q:"Thủy nên xử lí thế nào?",
+     opts:["Nói thật khó khăn với nhóm, viết ý tưởng bằng tiếng Việt rồi cùng bạn giỏi tiếng Anh hoàn thiện","Dùng công cụ dịch tự động viết cả kịch bản tiếng Anh để kịp nộp đúng tiến độ của nhóm mình","Đề nghị đổi sang nhiệm vụ khác dễ hơn để không làm chậm tiến độ và ảnh hưởng đến cả nhóm","Nhờ bạn giỏi tiếng Anh viết toàn bộ kịch bản, còn mình đảm nhận phần luyện tập thay thế"],
+     why:"Chủ động không có nghĩa là tự mình làm mọi việc: Thủy nêu khó khăn, vẫn đóng góp ý tưởng của mình và nhờ hỗ trợ đúng người."},
+    {ctx:"<b>Đạt</b> muốn vận dụng kiến thức vào công tác tuyên truyền bảo vệ môi trường ở địa phương nhưng băn khoăn không biết thực hiện thế nào.", q:"Đạt nên làm gì trước tiên?",
+     opts:["Xác định nội dung, đối tượng, thông điệp, hình thức rồi xin góp ý của thầy cô, gia đình, Đoàn","Tìm mẫu áp phích có sẵn trên mạng, chỉnh sửa lại rồi đem đi phát ngay cho kịp tiến độ chung","Chọn hình thức mình thích nhất, làm thật công phu rồi mới đem cho mọi người xem sau cùng","Xin thầy cô giao việc thật cụ thể, mình chỉ cần làm đúng theo hướng dẫn là được rồi"],
+     why:"Đạt cần tự xác định nội dung – đối tượng – thông điệp – hình thức, đồng thời chủ động xin góp ý, hỗ trợ trước khi thực hiện."},
+    {ctx:"<b>Bảo</b> học giỏi. Nhiều khi các bạn hỏi Bảo cách giải bài tập khó, Bảo thường từ chối.", q:"Bảo nên ứng xử thế nào?",
+     opts:["Hỏi bạn chưa hiểu chỗ nào, gợi ý hướng giải và khuyến khích bạn tự làm lại","Giải mẫu từng bước hoàn chỉnh để bạn chép lại và hiểu bài nhanh hơn","Chỉ nhanh đáp án đúng của từng câu để bạn đối chiếu với bài làm của mình","Nhận giúp các bạn thân, còn bạn khác thì khéo léo từ chối vì sợ mất thời gian"],
+     why:"Bảo nên thân thiện giúp bạn nhưng không làm bài thay bạn: hỏi chỗ chưa hiểu, gợi ý và khuyến khích bạn tự hoàn thành."},
+    {ctx:"Lớp 10A bầu lớp trưởng. <b>Trang</b> thấy mình đảm nhiệm tốt, nhưng một bạn tỏ thái độ không đồng tình và đòi gạch tên Trang khỏi danh sách đề cử.", q:"Trang nên làm gì?",
+     opts:["Bình tĩnh lắng nghe lí do của bạn, tự tin trình bày khả năng của mình và vẫn tham gia ứng cử","Lắng nghe lí do của bạn rồi nhường cơ hội, tránh để lớp mất đoàn kết trước buổi bầu","Nhờ các bạn thân ủng hộ phiếu thật nhiều để lấn át ý kiến của bạn không đồng tình","Giải thích với cả lớp rằng ý kiến của bạn kia chưa đúng và đề nghị lớp bỏ qua"],
+     why:"Trang lắng nghe, tìm nguyên nhân, tự tin trình bày và tôn trọng kết quả lựa chọn của tập thể. Không vội từ chối cũng không dùng cách vận động để lấn át."},
+    {ctx:"<b>Linh</b> không những hát hay mà còn học giỏi nên được nhiều bạn yêu mến. Tuy nhiên vẫn có một số bạn nói xấu Linh.", q:"Linh nên ứng xử thế nào?",
+     opts:["Giữ bình tĩnh, nói chuyện lịch sự với các bạn và báo thầy cô nếu việc kéo dài","Phớt lờ hoàn toàn, vì lâu dần các bạn sẽ chán và tự thôi nói xấu mình","Nhờ các bạn thân đứng ra nói lại với những bạn kia thay mình cho đỡ căng thẳng","Báo ngay với thầy cô và phụ huynh mà chưa cần trao đổi gì với các bạn trước"],
+     why:"Linh giữ bình tĩnh, tự trao đổi lịch sự để làm rõ sự việc, và chia sẻ với GV khi lời nói xấu kéo dài hoặc ảnh hưởng đến danh dự, tâm lí, việc học."},
+    {ctx:"Lớp <b>Hiếu</b> chia ba nhóm: văn nghệ, triển lãm, thuyết trình. Hiếu được phân vào nhóm thuyết trình nhưng không hợp sở thích, khả năng; trong khi nhóm triển lãm đang thiếu người có năng khiếu vẽ.", q:"Hiếu nên bắt đầu cuộc trao đổi với thầy giáo như thế nào?",
+     opts:["Chủ động hẹn gặp thầy vào lúc thuận tiện, chào hỏi rồi xin phép được trình bày nguyện vọng","Gửi một tin nhắn dài giải thích lí do không thể thuyết trình rồi chờ thầy trả lời","Đi tập thuyết trình, cuối buổi mới xin nói chuyện riêng với thầy về việc đổi nhóm","Nhờ lớp trưởng chuyển lời đề nghị đổi nhóm lên thầy để thầy có thời gian cân nhắc"],
+     why:"Hiếu chủ động gặp thầy vào thời điểm phù hợp, chào hỏi, xin phép trình bày – thể hiện sự tôn trọng và trách nhiệm của chính mình."},
+    {ctx:"Hiếu đã được thầy cho phép trình bày nguyện vọng.", q:"Hiếu nên trình bày và đề xuất phương án nào?",
+     opts:["Nêu rõ hạn chế và năng khiếu, đề xuất sang nhóm triển lãm, vẫn nhận phần việc phù hợp ở nhóm cũ","Đề nghị chuyển hẳn sang nhóm triển lãm vì đó là sở trường, không nhận việc gì ở nhóm cũ","Xin ở lại nhóm thuyết trình và luyện tập thêm, không nhắc đến năng khiếu hội họa của mình","Nhận thuyết trình, xin thêm thời gian và chỉ vẽ cho nhóm triển lãm khi rảnh sau giờ học"],
+     why:"Hiếu vừa nêu rõ sở thích – khả năng – khó khăn, vừa đề xuất phương án phát huy năng lực mà vẫn bảo đảm trách nhiệm với tập thể."},
+    {ctx:"Thầy giáo lắng nghe Hiếu rồi đưa ra quyết định cuối cùng cho nhóm.", q:"Hiếu cần có thái độ nào sau khi nghe ý kiến của thầy?",
+     opts:["Lắng nghe, tôn trọng quyết định cuối cùng của thầy và nghiêm túc thực hiện nhiệm vụ","Nhận nhiệm vụ nhưng nhắc lại đề nghị của mình mỗi khi gặp thầy ở những buổi sau","Nhận nhiệm vụ, làm phần cơ bản và dành thời gian còn lại cho việc mình yêu thích","Cảm ơn thầy rồi nhờ các bạn trong nhóm đổi việc cho mình nếu họ thấy thích hợp"],
+     why:"Sau khi trao đổi, cần lắng nghe, tôn trọng quyết định cuối cùng và thực hiện nghiêm túc nhiệm vụ đã được thống nhất."}
+   ]},
+  {id:"r3", name:"Vòng 3 · Đúng hay Sai?", emoji:"⚡", time:20,
+   desc:"Vòng tăng tốc! Đọc kĩ nhận định và quyết định ĐÚNG hay SAI – coi chừng những câu nghe rất hợp lí!", short:"8 câu · 20 giây/câu",
+   questions:[
+    {tf:true, q:"Muốn thể hiện sự chủ động, em nên tự mình hoàn thành mọi việc để không phụ thuộc vào ai.", ans:false, why:"SAI. Chủ động không có nghĩa là tự mình làm mọi việc; người chủ động biết tìm sự hỗ trợ đúng người, đúng thời điểm."},
+    {tf:true, q:"Người chủ động biết xác định khó khăn, lựa chọn cách giải quyết và tìm sự hỗ trợ đúng người, đúng thời điểm.", ans:true, why:"ĐÚNG. Đây chính là biểu hiện của người chủ động."},
+    {tf:true, q:"Khi cần cập nhật tiến độ và chia sẻ thông tin chung cho cả nhóm, nhắn riêng từng bạn là cách phù hợp nhất.", ans:false, why:"SAI. Nên dùng nhóm học tập trực tuyến để phân công, cập nhật tiến độ và chia sẻ thông tin chung."},
+    {tf:true, q:"Khi bị bạn nói xấu, cách tốt nhất là im lặng và không chia sẻ với ai, kể cả khi việc kéo dài.", ans:false, why:"SAI. Cần giữ bình tĩnh, trao đổi lịch sự, và chia sẻ với GV khi lời nói xấu kéo dài hoặc ảnh hưởng đến danh dự, tâm lí, việc học."},
+    {tf:true, q:"Gọi điện là kênh phù hợp khi vấn đề cần giải quyết nhanh hoặc cần hỏi thăm tình hình sức khỏe của bạn.", ans:true, why:"ĐÚNG. Gọi điện khi cần giải quyết nhanh hoặc hỏi thăm sức khỏe."},
+    {tf:true, q:"Khi được giao nhiệm vụ chưa hợp khả năng, em nên chủ động trao đổi với thầy cô, đề xuất phương án và vẫn giữ trách nhiệm với tập thể.", ans:true, why:"ĐÚNG. Như tình huống của Hiếu: nêu rõ khả năng, đề xuất phương án, tôn trọng quyết định cuối cùng."},
+    {tf:true, q:"Sự chủ động giúp HS làm chủ kiến thức, phát triển các mối quan hệ và nâng cao khả năng giải quyết vấn đề.", ans:true, why:"ĐÚNG. Nhờ đó HS từng bước đạt được mục tiêu đề ra."},
+    {tf:true, q:"Khi bạn nhờ hướng dẫn bài khó, giải hộ trọn vẹn là cách thể hiện sự thân thiện nhất.", ans:false, why:"SAI. Nên thân thiện gợi ý cách giải và khuyến khích bạn tự hoàn thành, không làm bài thay bạn."}
+   ]}
+];
+
+const LESSONS = [
+  "🌱 Chủ động = biết xác định khó khăn, chọn cách giải quyết và tìm sự hỗ trợ đúng người, đúng thời điểm – <b>không phải tự mình làm mọi việc</b>.",
+  "📡 Chọn kênh phù hợp: trực tiếp (thái độ, cảm xúc) · gọi điện (cần nhanh) · nhắn riêng (việc cá nhân) · nhóm online (phân công, cập nhật) · tài liệu chung (cùng chỉnh sửa) · email/kênh chính thức (cần lưu lại).",
+  "🤝 Với bạn bè: tôn trọng, thấu hiểu, chia sẻ, lắng nghe, giải quyết bất đồng bằng lời nói tích cực. Với thầy cô: chọn thời điểm phù hợp, nêu rõ khả năng, đề xuất phương án, tôn trọng quyết định."
+];
+
+const COLORS = ["#2e8b57","#3b7fc4","#e08a1e","#c4488b","#7a5cc7","#d9534f"];
+const MEDALS = ["🥇","🥈","🥉","🎖️","🎖️","🎖️"];
+const TITLES = ["Chiến binh Chủ động","Tay chơi Tự tin","Bạn đồng hành Thân thiện","Người học Tiến bộ","Người học Tiến bộ","Người học Tiến bộ"];
+
+/* ================== TIỆN ÍCH ================== */
+const $ = s => document.querySelector(s);
+const shuffle = a => { a = a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]} return a };
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+let soundOn = true, actx = null;
+function beep(freqs, dur=0.12){
+  if(!soundOn) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    let t = actx.currentTime;
+    freqs.forEach((f,i)=>{
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type='triangle'; o.frequency.value=f;
+      g.gain.setValueAtTime(0.0001,t+i*dur); g.gain.exponentialRampToValueAtTime(0.18,t+i*dur+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+i*dur+dur);
+      o.connect(g); g.connect(actx.destination); o.start(t+i*dur); o.stop(t+i*dur+dur+0.02);
+    });
+  }catch(e){}
+}
+const sOK = ()=>beep([523,659,784]), sNO = ()=>beep([220,165],0.18), sTick=()=>beep([880],0.06), sWin=()=>beep([523,659,784,1047,784,1047],0.14);
+
+/* ================== TRẠNG THÁI ================== */
+let cfg = { teams:3, names:["Đội 1","Đội 2","Đội 3","Đội 4","Đội 5","Đội 6"], rounds:{r1:true,r2:true,r3:true} };
+let G = null; // game state
+
+/* ================== SETUP ================== */
+function buildSetup(){
+  $('#roundList').innerHTML = ROUNDS.map(r=>`
+    <label><input type="checkbox" data-r="${r.id}" ${cfg.rounds[r.id]?'checked':''}>
+    <span><b>${r.emoji} ${esc(r.name)}</b><small>${esc(r.desc)} (${r.short})</small></span></label>`).join('');
+  document.querySelectorAll('#roundList input').forEach(i=>i.onchange=()=>{cfg.rounds[i.dataset.r]=i.checked});
+  $('#teamCount').innerHTML = [1,2,3,4,5,6].map(n=>`<button data-n="${n}" class="${n===cfg.teams?'on':''}">${n}</button>`).join('') + `<span style="align-self:center;color:var(--muted);font-size:20px;margin-left:6px">đội (1 = chơi cá nhân)</span>`;
+  document.querySelectorAll('#teamCount button').forEach(b=>b.onclick=()=>{cfg.teams=+b.dataset.n;buildSetup()});
+  $('#teamNames').innerHTML = Array.from({length:cfg.teams},(_,i)=>`<input data-i="${i}" maxlength="22" value="${esc(cfg.names[i])}" aria-label="Tên đội ${i+1}" style="border-left:8px solid ${COLORS[i]}">`).join('');
+  document.querySelectorAll('#teamNames input').forEach(i=>i.oninput=()=>{cfg.names[+i.dataset.i]=i.value||('Đội '+(+i.dataset.i+1))});
+}
+
+/* ================== GAME FLOW ================== */
+function start(){
+  const sel = ROUNDS.filter(r=>cfg.rounds[r.id]);
+  if(!sel.length){ $('#roundList').classList.add('shake'); setTimeout(()=>$('#roundList').classList.remove('shake'),400); return; }
+  G = {
+    teams: Array.from({length:cfg.teams},(_,i)=>({name:cfg.names[i]||('Đội '+(i+1)),score:0,streak:0,help:true,right:0,color:COLORS[i]})),
+    rounds: sel.map(r=>({...r, questions: shuffle(r.questions)})),
+    ri:0, qi:0, gq:0, answered:false, timer:null, left:0
+  };
+  $('#setup').classList.add('hidden'); $('#quitBtn').classList.remove('hidden');
+  showIntro();
+}
+
+function showIntro(){
+  clearInterval(G.timer);
+  const r = G.rounds[G.ri];
+  $('#game').classList.add('hidden'); $('#intro').classList.remove('hidden');
+  $('#intro').innerHTML = `<div class="card center pop" style="margin-top:30px;padding:38px 22px">
+    <div class="big">${r.emoji}</div>
+    <span class="tag">Vòng ${G.ri+1} / ${G.rounds.length}</span>
+    <h1 style="margin-top:12px">${esc(r.name.split('·')[1].trim())}</h1>
+    <p style="font-size:25px;color:var(--muted);max-width:560px;margin:8px auto 22px">${esc(r.desc)}</p>
+    <p><b>${r.questions.length} câu</b> · <b>${r.time} giây</b> mỗi câu</p>
+    <button class="btn" id="goBtn" style="margin-top:12px">Sẵn sàng! ▶</button></div>`;
+  $('#goBtn').onclick = ()=>{ $('#intro').classList.add('hidden'); $('#game').classList.remove('hidden'); showQuestion(); };
+}
+
+function renderBoard(){
+  const cur = G.gq % G.teams.length;
+  $('#board').innerHTML = G.teams.map((t,i)=>`
+    <div class="team ${i===cur?'turn':''}">
+      <div class="n"><span class="dot" style="background:${t.color}"></span>${esc(t.name)}</div>
+      <div class="s">${t.score}${t.streak>=2?` <span style="font-size:20px">🔥${t.streak}</span>`:''}</div>
+      <div class="l" title="${t.help?'Còn quyền Nhờ hỗ trợ':'Đã dùng Nhờ hỗ trợ'}">${t.help?'🤝':''}</div>
+    </div>`).join('');
+}
+
+function prepareQuestion(r, q){
+  if(q.tf){ return {tf:true, opts:["ĐÚNG","SAI"], correct: q.ans?0:1}; }
+  if(q.ans){ // kênh giao tiếp
+    const keys = Object.keys(CHANNELS);
+    const wrong = shuffle(keys.filter(k=>k!==q.ans)).slice(0,3);
+    const arr = shuffle([q.ans,...wrong]);
+    return {opts: arr.map(k=>CHANNELS[k].ico+" "+CHANNELS[k].label), correct: arr.indexOf(q.ans)};
+  }
+  const arr = shuffle(q.opts.map((t,i)=>({t,c:i===0})));
+  return {opts: arr.map(x=>x.t), correct: arr.findIndex(x=>x.c)};
+}
+
+function showQuestion(){
+  const r = G.rounds[G.ri], q = r.questions[G.qi];
+  const p = prepareQuestion(r,q);
+  G.cur = {q, p, hidden:new Set()};
+  G.answered = false;
+  const team = G.teams[G.gq % G.teams.length];
+  renderBoard();
+  const total = G.rounds.reduce((s,x)=>s+x.questions.length,0);
+  const n = G.gq+1;
+  $('#qcard').innerHTML = `
+    <div class="qhead">
+      <span class="pill">${r.emoji} ${esc(r.name.split('·')[1].trim())} · Câu ${G.qi+1}/${r.questions.length}</span>
+      <span style="font-weight:700;color:${team.color}">Lượt của: ${esc(team.name)}</span>
+      <span style="color:var(--muted);font-size:20px">${n}/${total}</span>
+    </div>
+    <div class="timer"><i id="tbar"></i></div>
+    ${q.ctx?`<div class="ctx">${q.ctx}</div>`:''}
+    <p class="q">${esc(q.q)}</p>
+    <div class="opts ${p.tf?'two':''}" id="opts">
+      ${p.opts.map((t,i)=>`<button class="opt ${p.tf?'tf':''}" data-i="${i}"><span class="k">${p.tf?(i===0?'✔':'✘'):i+1}</span><span>${p.tf?esc(t):esc(t)}</span></button>`).join('')}
+    </div>
+    <div class="actions" id="acts">
+      ${(!p.tf)?`<button class="btn ghost small" id="helpBtn" ${team.help?'':'disabled style="opacity:.4"'}>🤝 Nhờ hỗ trợ (loại 2 đáp án sai)</button>`:''}
+      <span id="secs" style="margin-left:auto;font-weight:700;color:var(--muted)"></span>
+    </div>
+    <div id="fb"></div>`;
+  document.querySelectorAll('#opts .opt').forEach(b=>b.onclick=()=>answer(+b.dataset.i));
+  const hb = $('#helpBtn'); if(hb) hb.onclick = useHelp;
+  startTimer(r.time);
+}
+
+function startTimer(sec){
+  clearInterval(G.timer);
+  G.total = sec; G.left = sec; G.t0 = Date.now();
+  const bar = $('#tbar'), secs = $('#secs');
+  const tick = ()=>{
+    const left = Math.max(0, sec - (Date.now()-G.t0)/1000);
+    G.left = left;
+    bar.style.width = (left/sec*100)+'%';
+    bar.className = left/sec<.25?'danger':left/sec<.5?'warn':'';
+    secs.textContent = '⏱ '+Math.ceil(left)+' s';
+    if(left<=5 && left>0 && Math.abs(left-Math.round(left))<0.13) sTick();
+    if(left<=0){ clearInterval(G.timer); if(!G.answered) answer(-1); }
+  };
+  tick(); G.timer = setInterval(tick,200);
+}
+
+function useHelp(){
+  if(G.answered) return;
+  const team = G.teams[G.gq % G.teams.length];
+  if(!team.help) return;
+  team.help = false;
+  const {p} = G.cur;
+  const wrongs = shuffle(p.opts.map((_,i)=>i).filter(i=>i!==p.correct)).slice(0,2);
+  wrongs.forEach(i=>{ G.cur.hidden.add(i); document.querySelector(`#opts .opt[data-i="${i}"]`).classList.add('gone'); });
+  $('#helpBtn').disabled = true; $('#helpBtn').style.opacity=.4;
+  beep([660,880],0.1); renderBoard();
+}
+
+function answer(i){
+  if(G.answered) return;
+  if(i>=0 && G.cur.hidden.has(i)) return;
+  G.answered = true; clearInterval(G.timer);
+  const {q,p} = G.cur;
+  const team = G.teams[G.gq % G.teams.length];
+  const ok = i===p.correct;
+  let pts = 0, detail = '';
+  if(ok){
+    const bonus = Math.round(50 * (G.left/G.total));
+    team.streak++; team.right++;
+    const sb = team.streak>=2 ? 20 : 0;
+    pts = 100 + bonus + sb;
+    detail = `100 + ${bonus} (tốc độ)` + (sb?` + ${sb} (chuỗi 🔥${team.streak})`:'');
+    team.score += pts; sOK();
+  } else { team.streak = 0; sNO(); $('#qcard').classList.add('shake'); setTimeout(()=>$('#qcard').classList.remove('shake'),320); }
+  document.querySelectorAll('#opts .opt').forEach(b=>{
+    const k=+b.dataset.i; b.disabled=true;
+    if(k===p.correct) b.classList.add('right');
+    else if(k===i) b.classList.add('wrong');
+  });
+  const hb=$('#helpBtn'); if(hb){hb.disabled=true;hb.style.opacity=.4}
+  const last = (G.ri===G.rounds.length-1 && G.qi===G.rounds[G.ri].questions.length-1);
+  $('#fb').innerHTML = `<div class="fb ${ok?'ok':'no'} pop">
+    <div class="pts">${ok?`🎉 Chính xác! +${pts} điểm`:(i<0?'⏰ Hết giờ!':'😅 Chưa đúng rồi!')}</div>
+    ${ok?`<div style="font-size:20px;color:var(--muted)">${detail}</div>`:''}
+    <div class="why">${esc(q.why)}</div></div>
+    <div class="actions"><button class="btn" id="nextBtn">${last?'🏆 Xem kết quả':'Câu tiếp theo ▶'}</button></div>`;
+  $('#nextBtn').onclick = next; $('#nextBtn').focus();
+  renderBoard();
+}
+
+function next(){
+  const r = G.rounds[G.ri];
+  G.gq++; G.qi++;
+  if(G.qi >= r.questions.length){
+    G.ri++; G.qi=0;
+    if(G.ri >= G.rounds.length) return showFinal();
+    return showIntro();
+  }
+  showQuestion();
+}
+
+function showFinal(){
+  clearInterval(G.timer);
+  $('#game').classList.add('hidden'); $('#final').classList.remove('hidden');
+  const sorted = G.teams.map((t,i)=>({...t,i})).sort((a,b)=>b.score-a.score);
+  const solo = G.teams.length===1;
+  const order = sorted.length>=3 ? [sorted[1],sorted[0],sorted[2],...sorted.slice(3)] : sorted.length===2 ? [sorted[1],sorted[0]] : sorted;
+  const cls = t => 'p'+(sorted.indexOf(t)+1>4?4:sorted.indexOf(t)+1);
+  $('#final').innerHTML = `<div class="card center pop" style="margin-top:18px">
+    <div class="big">🏆</div>
+    <h1>${solo?'Hoàn thành thử thách!':esc(sorted[0].name)+' là '+TITLES[0]+'!'}</h1>
+    <p style="color:var(--muted);font-size:24px;margin:0">${solo?'Điểm của em: ':'Chúc mừng đội dẫn đầu với '} <b>${sorted[0].score}</b> điểm</p>
+    <div class="podium">${order.slice(0,4).map(t=>`<div class="pod ${cls(t)}"><div class="md">${MEDALS[sorted.indexOf(t)]}</div><div class="nm">${esc(t.name)}</div><div class="sc">${t.score}</div></div>`).join('')}</div>
+    <div class="rank">${sorted.map((t,k)=>`<div><span>${MEDALS[k]} <b>${esc(t.name)}</b> – <i>${TITLES[k]}</i></span><span>${t.score} điểm · ${t.right} câu đúng</span></div>`).join('')}</div>
+  </div>
+  <div class="card" style="margin-top:16px"><h2>📌 Ghi nhớ sau trò chơi</h2><div class="lessons">${LESSONS.map(l=>`<div>${l}</div>`).join('')}</div>
+    <p style="margin:14px 0 0;color:var(--muted)"><b>Suy ngẫm:</b> Em rút ra bài học gì cho bản thân? Tình huống nào em thấy giống mình nhất, và em sẽ làm gì khác đi?</p></div>
+  <div class="center" style="margin-top:20px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+    <button class="btn" id="againBtn">🔁 Chơi lại</button><button class="btn ghost" id="homeBtn">⚙ Đổi cài đặt</button></div>`;
+  $('#againBtn').onclick = ()=>{ $('#final').classList.add('hidden'); start(); };
+  $('#homeBtn').onclick = toSetup;
+  sWin();
+}
+
+function toSetup(){
+  if(G) clearInterval(G.timer);
+  ['#intro','#game','#final'].forEach(s=>$(s).classList.add('hidden'));
+  $('#setup').classList.remove('hidden'); $('#quitBtn').classList.add('hidden');
+  buildSetup(); window.scrollTo(0,0);
+}
+
+/* ================== SỰ KIỆN ================== */
+$('#startBtn').onclick = start;
+$('#quitBtn').onclick = toSetup;
+$('#soundBtn').onclick = ()=>{ soundOn=!soundOn; $('#soundBtn').textContent = soundOn?'🔊':'🔇'; };
+document.addEventListener('keydown',e=>{
+  if(!G || $('#game').classList.contains('hidden')) return;
+  if(e.target.tagName==='INPUT') return;
+  if(!G.answered && /^[1-4]$/.test(e.key)){ const i=+e.key-1; if(i<G.cur.p.opts.length) answer(i); }
+  else if(G.answered && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); const b=$('#nextBtn'); if(b) b.click(); }
+});
+buildSetup();
+</script>
+</body>
+</html>
